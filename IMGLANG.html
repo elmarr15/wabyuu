@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Baby!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:linear-gradient(135deg,#fef2f2,#fff1f2 35%,#f0fdf4 70%,#eff6ff);overflow-x:hidden}
+    .birthday-card{background:rgba(255,255,255,.96);backdrop-filter:blur(16px);box-shadow:0 25px 60px -15px rgba(225,29,72,.22),0 0 0 1px rgba(255,255,255,.9) inset}
+    .image-glow{box-shadow:0 12px 30px -5px rgba(225,29,72,.35)}
+    .btn{transition:transform .2s ease}.btn:hover{transform:translateY(-2px)}
+    @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-8 relative min-h-screen">
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></canvas>
+  <audio id="bg-music" loop preload="auto"><source src="./HB.mp3" type="audio/mpeg"></audio>
+
+  <main class="w-full max-w-4xl mx-auto my-auto relative z-20">
+    <section class="birthday-card rounded-3xl p-4 sm:p-6 md:p-8 border-4 border-slate-900 flex flex-col items-center gap-5">
+
+      <!-- Large Image -->
+      <div class="w-full bg-slate-900 border-4 border-slate-900 rounded-2xl overflow-hidden image-glow">
+        <img
+          id="large-image"
+          src="./GP.jpe"
+          alt="Birthday Celebration Photo"
+          class="w-full max-h-[70vh] object-contain mx-auto block"
+          onerror="this.onerror=null; this.src='https://placehold.co/900x600/fda4af/ffffff?text=Happy+Birthday+Baby';"
+        >
+      </div>
+
+      <!-- 3 Buttons: Music, Download, Back -->
+      <div class="flex flex-col items-center gap-3 w-full">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="music-btn"
+            type="button"
+            class="btn rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold px-6 py-3 shadow-lg"
+            aria-label="Play birthday music"
+          >
+            ▶ Play Music 🎵
+          </button>
+
+          <a
+            id="download-btn"
+            href="./CG.png"
+            download="Happy-Birthday-Baby.jpe"
+            class="btn rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 shadow-lg inline-flex items-center justify-center"
+            aria-label="Download image"
+          >
+            ⬇ Download Image for Extra Gift
+          </a>
+
+          <a
+            href="index.html"
+            class="btn rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 shadow-lg inline-flex items-center justify-center"
+            aria-label="Go back"
+          >
+            ← Back
+          </a>
+        </div>
+
+        <p id="music-status" class="text-sm text-slate-500">Play some music for the celebration!</p>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Confetti
+    const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+    const colors = ['#f43f5e','#ec4899','#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#f472b6'];
+    let w = 0, h = 0;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    addEventListener('resize', resize); resize();
+
+    const makeP = (init) => ({
+      x: Math.random() * w, y: init ? Math.random() * h : -20 - Math.random() * 100,
+      s: Math.random() * 7 + 4, vy: Math.random() * 2 + 1, vx: Math.random() * 1.5 - .75,
+      c: colors[Math.random() * colors.length | 0], rot: Math.random() * 360,
+      vr: Math.random() * 8 - 4, osc: Math.random() * 6.28, vosc: Math.random() * .04 + .02,
+      rect: Math.random() > .35
+    });
+    const particles = Array.from({ length: 100 }, () => makeP(true));
+
+    if (!reducedMotion) {
+      (function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.y += p.vy; p.osc += p.vosc; p.x += Math.sin(p.osc) + p.vx; p.rot += p.vr;
+          if (p.y > h + 20) Object.assign(p, makeP(false));
+          if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.fillStyle = p.c;
+          p.rect ? ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6) : (ctx.beginPath(), ctx.arc(0, 0, p.s / 2, 0, 6.28), ctx.fill());
+          ctx.restore();
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    // 2. Audio
+    const audio = document.getElementById('bg-music'), btn = document.getElementById('music-btn'), status = document.getElementById('music-status');
+    const syncUI = (playing, msg) => {
+      btn.textContent = playing ? '❚❚ Pause Music 🎵' : '▶ Play Music 🎵';
+      if (msg) status.textContent = msg;
+    };
+    const playMusic = async () => {
+      try { await audio.play(); syncUI(true, 'Enjoy the birthday music! 💖'); }
+      catch { syncUI(false, 'Tap "Play Music" to start audio.'); }
+    };
+    btn.addEventListener('click', () => audio.paused ? playMusic() : (audio.pause(), syncUI(false, 'Music paused.')));
+    audio.addEventListener('error', () => syncUI(false, 'Music file not found. Make sure HB.mp3 is uploaded.'));
+    addEventListener('load', playMusic);
+  </script>
+</body>
+</html>

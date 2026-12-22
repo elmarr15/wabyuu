@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday Baby!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:linear-gradient(135deg,#fef2f2,#fff1f2 35%,#f0fdf4 70%,#eff6ff);overflow-x:hidden}
+    .font-handwriting{font-family:'Caveat',cursive}
+    .font-heading{font-family:'Playfair Display',serif}
+    .birthday-card{background:rgba(255,255,255,.96);backdrop-filter:blur(16px);box-shadow:0 25px 60px -15px rgba(225,29,72,.22),0 0 0 1px rgba(255,255,255,.9) inset}
+    .image-glow{box-shadow:0 12px 30px -5px rgba(225,29,72,.35)}
+    .photo-frame{transition:transform .3s ease}.photo-frame:hover{transform:translateX(-50%) scale(1.04)}
+    .slide-photo{transition:opacity .35s ease}
+    .btn{transition:transform .2s ease}.btn:hover{transform:translateY(-2px)}
+    .custom-scrollbar::-webkit-scrollbar{width:8px}
+    .custom-scrollbar::-webkit-scrollbar-thumb{background:#f43f5e;border-radius:9999px;border:2px solid #fff}
+    @media(max-width:480px){.birthday-card{padding:24px 16px}#birthday-message{padding:0 6px;font-size:27px;line-height:1.35}}
+    @media(prefers-reduced-motion:reduce){.photo-frame,.slide-photo,.btn{transition:none}}
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-8 relative min-h-screen">
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></canvas>
+  <audio id="bg-music" loop preload="auto"><source src="./HB.mp3" type="audio/mpeg"></audio>
+
+  <main class="w-full max-w-3xl mx-auto my-auto pt-24 sm:pt-32 pb-8 relative z-20">
+    <section class="birthday-card relative rounded-3xl p-6 sm:p-10 md:p-14 border-4 border-slate-900 text-center flex flex-col items-center">
+      <div class="photo-frame absolute -top-16 sm:-top-24 left-1/2 -translate-x-1/2 w-48 h-32 sm:w-64 sm:h-44 md:w-72 md:h-48 bg-slate-900 border-4 border-slate-900 rounded-2xl shadow-xl overflow-hidden z-30 image-glow">
+        <img id="img-a" src="./HBB1.jpe" alt="Birthday Celebration Photo" class="slide-photo w-full h-full object-cover absolute inset-0 opacity-100">
+        <img id="img-b" src="./HBB2.jpe" alt="Birthday Celebration Photo" class="slide-photo w-full h-full object-cover absolute inset-0 opacity-0">
+      </div>
+
+      <div class="mt-12 sm:mt-14 md:mt-12 mb-6 w-full">
+        <h1 class="font-heading text-4xl sm:text-5xl md:text-6xl font-bold text-slate-900 tracking-tight">Happy Birthday Baby!</h1>
+        <div class="w-32 h-1.5 bg-rose-500 rounded-full mx-auto mt-3"></div>
+      </div>
+
+      <div id="birthday-message" class="w-full text-left font-handwriting text-3xl sm:text-4xl text-slate-800 px-4 sm:px-6 py-2 max-h-80 sm:max-h-96 overflow-y-auto custom-scrollbar rounded-xl leading-snug sm:leading-relaxed space-y-5">
+        <p>Happy birthday, baby! ❤️ I wish you enjoy your special day and have many more birthdays to come. I love you so much I hope you always know that.</p>
+        <p>I'm sorry I can't celebrate your special day beside you this time, but I promise that next time, I'll be right there beside you, waiting to celebrate and make your birthday even more special.</p>
+        <p>You deserve everything beautiful in this world because of all the kindness, love, and happiness you bring into my life. I'm so lucky to have you, baby, and I hope I can give you as much happiness as you give me every single day. Happy birthday ulit wabyu. 😘😘😘</p>
+      </div>
+
+      <div class="mt-5 flex flex-col items-center gap-3 w-full">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="music-btn" type="button" class="btn rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold px-6 py-3 shadow-lg">▶ Play Birthday Music 🎵</button>
+          <a href="IMGLANG.html" class="btn rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 shadow-lg">Next ➔</a>
+        </div>
+        <p id="music-status" class="text-sm text-slate-500">Play some music for the celebration!</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Slideshow (1.5s each)
+    const photos = ['./HBB1.jpe', './HBB2.jpe', './HBB3.jpe', './HBB4.jpe'];
+    const fallback = 'https://placehold.co/600x400/fda4af/ffffff?text=Happy+Birthday+Baby';
+    let active = document.getElementById('img-a'), standby = document.getElementById('img-b'), idx = 0;
+    photos.forEach(src => { const i = new Image(); i.src = src; });
+    [active, standby].forEach(el => el.addEventListener('error', () => { if (el.src !== fallback) el.src = fallback; }));
+
+    setInterval(() => {
+      idx = (idx + 1) % photos.length;
+      const swap = () => { standby.style.opacity = '1'; active.style.opacity = '0'; [active, standby] = [standby, active]; };
+      standby.onload = () => { standby.onload = null; swap(); };
+      standby.src = photos[idx];
+      if (standby.complete) { standby.onload = null; swap(); }
+    }, 1500);
+
+    // 2. Confetti
+    const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+    const colors = ['#f43f5e','#ec4899','#8b5cf6','#3b82f6','#10b981','#f59e0b','#ef4444','#f472b6'];
+    let w = 0, h = 0;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    addEventListener('resize', resize); resize();
+
+    const makeP = (init) => ({
+      x: Math.random() * w, y: init ? Math.random() * h : -20 - Math.random() * 100,
+      s: Math.random() * 7 + 4, vy: Math.random() * 2 + 1, vx: Math.random() * 1.5 - .75,
+      c: colors[Math.random() * colors.length | 0], rot: Math.random() * 360,
+      vr: Math.random() * 8 - 4, osc: Math.random() * 6.28, vosc: Math.random() * .04 + .02,
+      rect: Math.random() > .35
+    });
+    const particles = Array.from({ length: 100 }, () => makeP(true));
+
+    if (!reducedMotion) {
+      (function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.y += p.vy; p.osc += p.vosc; p.x += Math.sin(p.osc) + p.vx; p.rot += p.vr;
+          if (p.y > h + 20) Object.assign(p, makeP(false));
+          if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180); ctx.fillStyle = p.c;
+          p.rect ? ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6) : (ctx.beginPath(), ctx.arc(0, 0, p.s / 2, 0, 6.28), ctx.fill());
+          ctx.restore();
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    // 3. Audio
+    const audio = document.getElementById('bg-music'), btn = document.getElementById('music-btn'), status = document.getElementById('music-status');
+    const syncUI = (playing, msg) => {
+      btn.textContent = playing ? '❚❚ Pause Birthday Music 🎵' : '▶ Play Birthday Music 🎵';
+      if (msg) status.textContent = msg;
+    };
+    const playMusic = async () => {
+      try { await audio.play(); syncUI(true, 'Enjoy the birthday music! 💖'); }
+      catch { syncUI(false, 'Tap "Play Birthday Music" to start audio.'); }
+    };
+    btn.addEventListener('click', () => audio.paused ? playMusic() : (audio.pause(), syncUI(false, 'Music paused.')));
+    audio.addEventListener('error', () => syncUI(false, 'Music file not found. Make sure HB.mp3 is uploaded.'));
+    addEventListener('load', playMusic);
+  </script>
+</body>
+</html>
